@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nulstil adgangskode – Fremmøde Protokol</title>
+  <link rel="icon" type="image/png" href="/ucn-logo.png" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #031926;
+      --surface: #0B2233;
+      --accent: #14B8C4;
+      --accent-hover: #1CCFD9;
+      --text: #F5F7FA;
+      --muted: #A7B4C2;
+      --error: #FF5A5F;
+      --green: #3DDC84;
+      --border: #163448;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 20px;
+    }
+
+    .card {
+      display: flex;
+      width: 880px;
+      max-width: 100%;
+      min-height: 480px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px #00000066;
+    }
+
+    .left {
+      flex: 1;
+      background: linear-gradient(160deg, #0d4a5a 0%, #073545 45%, #031e2e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-logo {
+      background: white;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin-bottom: 30px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .left-logo img {
+      display: block;
+      height: 44px;
+      width: auto;
+    }
+
+    .left-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .left-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, .55);
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .waves {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      opacity: 0.13;
+      pointer-events: none;
+    }
+
+    .right {
+      width: 440px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 52px 44px;
+    }
+
+    .right h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .right .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .msg.error {
+      background: #FF5A5F1a;
+      border: 1px solid #FF5A5F55;
+      color: var(--error);
+    }
+
+    .msg.success {
+      background: #3DDC841a;
+      border: 1px solid #3DDC8455;
+      color: var(--green);
+    }
+
+    .field {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .field .ico {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 14px 13px 44px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .field input::placeholder {
+      color: var(--muted);
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .eye-btn:hover {
+      color: var(--text);
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+      margin-top: 8px;
+    }
+
+    .btn-main:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-main:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+
+    .back {
+      display: block;
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .back:hover {
+      color: var(--accent);
+    }
+
+    .copyright {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+
+    /* ── Formular-trin ── */
+    #view-request,
+    #view-reset,
+    #view-done {
+      display: none;
+      flex-direction: column;
+    }
+
+    #view-request.show,
+    #view-reset.show,
+    #view-done.show {
+      display: flex;
+    }
+
+    #view-done {
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    #view-done svg {
+      color: var(--green);
+    }
+
+    #view-done p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <!-- ── Venstre ── -->
+    <div class="left">
+      <div class="left-logo"><img src="/ucn-logo.png" alt="UCN" /></div>
+      <div class="left-title">FREMMØDE PROTOKOL</div>
+      <div class="left-sub">Overskueligt. Nemt. Pålideligt.</div>
+      <svg class="waves" viewBox="0 0 640 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-20,300 C100,260 200,310 320,280 S520,240 660,270" fill="none" stroke="white" stroke-width="1.5" />
+        <path d="M-20,280 C100,240 200,290 320,260 S520,220 660,250" fill="none" stroke="white" stroke-width="1.5" />
+        <path d="M-20,260 C100,220 200,270 320,240 S520,200 660,230" fill="none" stroke="white" stroke-width="1.2" />
+        <path d="M-20,240 C100,200 200,250 320,220 S520,180 660,210" fill="none" stroke="white" stroke-width="1" />
+        <path d="M-20,220 C100,180 200,230 320,200 S520,160 660,190" fill="none" stroke="white" stroke-width="0.8" />
+      </svg>
+    </div>
+
+    <!-- ── Højre ── -->
+    <div class="right">
+
+      <!-- ── Trin 1: Send link ── -->
+      <div id="view-request" class="show">
+        <h1>Glemt adgangskode?</h1>
+        <p class="subtitle">Indtast din e-mail — vi sender et link til at nulstille adgangskoden.</p>
+        <div class="msg" id="req-msg"></div>
+        <div class="field">
+          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <input type="email" id="req-email" placeholder="din@ucn.dk" autocomplete="email" />
+        </div>
+        <button class="btn-main" id="req-btn">Send nulstillingslink</button>
+        <a href="/login" class="back">← Tilbage til login</a>
+        <div class="copyright">© 2026 UCN – Alle rettigheder forbeholdes</div>
+      </div>
+
+      <!-- ── Trin 2: Ny kode ── -->
+      <div id="view-reset">
+        <h1>Ny adgangskode</h1>
+        <p class="subtitle">Vælg en ny adgangskode til din konto.</p>
+        <div class="msg" id="reset-msg"></div>
+        <div class="field">
+          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <input type="password" id="new-pw" placeholder="Ny adgangskode (min. 8 tegn)" />
+          <button class="eye-btn" type="button" id="eye1">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+        </div>
+        <div class="field">
+          <svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <input type="password" id="confirm-pw" placeholder="Gentag adgangskode" />
+        </div>
+        <button class="btn-main" id="reset-btn">Gem ny adgangskode</button>
+        <div class="copyright" style="margin-top:24px">© 2026 UCN – Alle rettigheder forbeholdes</div>
+      </div>
+
+      <!-- ── Trin 3: Bekræftelse ── -->
+      <div id="view-done">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+          <polyline points="22 4 12 14.01 9 11.01" />
+        </svg>
+        <h1>Adgangskode opdateret</h1>
+        <p>Du kan nu logge ind med din nye adgangskode.</p>
+        <a href="/login" class="btn-main" style="text-align:center;text-decoration:none;margin-top:8px">Gå til login</a>
+        <div class="copyright">© 2026 UCN – Alle rettigheder forbeholdes</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const token = new URLSearchParams(location.search).get('token');
+
+    if (token) {
+      document.getElementById('view-request').classList.remove('show');
+      document.getElementById('view-reset').classList.add('show');
+    }
+
+    // ── Vis/skjul kodeord ──
+    document.getElementById('eye1').addEventListener('click', () => {
+      const f = document.getElementById('new-pw');
+      f.type = f.type === 'password' ? 'text' : 'password';
+    });
+
+    // ── Trin 1: Send link ──
+    document.getElementById('req-btn').addEventListener('click', async () => {
+      const email = document.getElementById('req-email').value.trim();
+      const msg = document.getElementById('req-msg');
+      const btn = document.getElementById('req-btn');
+      msg.style.display = 'none';
+
+      if (!email) { showMsg(msg, 'error', 'Indtast din e-mail.'); return; }
+      if (!email.includes('@') || !email.includes('.')) {
+        showMsg(msg, 'error', 'Indtast en gyldig e-mailadresse.'); return;
+      }
+
+      btn.disabled = true; btn.textContent = 'Sender…';
+      try {
+        const r = await fetch('/api/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        if (!r.ok) {
+          const d = await r.json().catch(() => ({}));
+          showMsg(msg, 'error', d.error || 'Serverfejl – prøv igen.');
+          return;
+        }
+        showMsg(msg, 'success', 'Link sendt! Tjek din indbakke.');
+      } catch {
+        showMsg(msg, 'error', 'Serverfejl – prøv igen.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Send nulstillingslink';
+      }
+    });
+
+    // ── Trin 2: Gem ny kode ──
+    document.getElementById('reset-btn').addEventListener('click', async () => {
+      const pw1 = document.getElementById('new-pw').value;
+      const pw2 = document.getElementById('confirm-pw').value;
+      const msg = document.getElementById('reset-msg');
+      const btn = document.getElementById('reset-btn');
+      msg.style.display = 'none';
+
+      if (pw1.length < 8) { showMsg(msg, 'error', 'Adgangskoden skal være mindst 8 tegn.'); return; }
+      if (pw1 !== pw2) { showMsg(msg, 'error', 'Adgangskoderne matcher ikke.'); return; }
+
+      btn.disabled = true; btn.textContent = 'Gemmer…';
+      try {
+        const r = await fetch('/api/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, password: pw1 })
+        });
+        const d = await r.json();
+        if (!r.ok) { showMsg(msg, 'error', d.error || 'Noget gik galt.'); return; }
+        document.getElementById('view-reset').classList.remove('show');
+        document.getElementById('view-done').classList.add('show');
+      } catch {
+        showMsg(msg, 'error', 'Serverfejl – prøv igen.');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Gem ny adgangskode';
+      }
+    });
+
+    function showMsg(el, type, text) {
+      el.className = `msg ${type}`;
+      el.textContent = text;
+      el.style.display = 'block';
+    }
+  </script>
+</body>
+
+</html>

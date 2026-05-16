@@ -1,0 +1,57 @@
+services:
+
+  # ── Database ──────────────────────────────
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./Database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - backend-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Backend (Flask) ───────────────────────
+  backend:
+    build: ./Backend
+    env_file: .env
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    networks:
+      - backend-net
+      - frontend-net
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ── Frontend (Nginx) ──────────────────────
+  frontend:
+    build: ./Frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    networks:
+      - frontend-net
+    depends_on:
+      - backend
+
+# ── Netværk ───────────────────────────────
+networks:
+  backend-net:
+    driver: bridge   # db + backend — isoleret fra internet
+  frontend-net:
+    driver: bridge   # backend + nginx
+
+# ── Volumes ───────────────────────────────
+volumes:
+  db_data:
